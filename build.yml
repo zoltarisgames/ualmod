@@ -1,0 +1,23 @@
+name: Build UALMod
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Zip varsa ac
+        run: if ls *.zip >/dev/null 2>&1; then unzip -o '*.zip'; fi
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
+      - name: Gradle 4.9 indir
+        run: |
+          wget -q https://services.gradle.org/distributions/gradle-4.9-bin.zip -O /tmp/g.zip
+          unzip -q /tmp/g.zip -d /tmp
+      - name: Derle
+        run: /tmp/gradle-4.9/bin/gradle build --stacktrace
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ualmod-jar
+          path: build/libs/*.jar
